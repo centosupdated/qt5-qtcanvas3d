@@ -1,15 +1,18 @@
 %global qt_module qtcanvas3d
 
+%global build_tests 1
+
 Summary: Qt5 - Canvas3d component
 Name:    qt5-%{qt_module}
-Version: 5.11.1
-Release: 2%{?dist}
+Version: 5.12.5
+Release: 1%{?dist}
 
 License: LGPLv2 with exceptions or GPLv3 with exceptions
 Url:     http://www.qt.io
 %global majmin %(echo %{version} | cut -d. -f1-2)
 Source0: https://download.qt.io/official_releases/qt/%{majmin}/%{version}/submodules/%{qt_module}-everywhere-src-%{version}.tar.xz
 
+BuildRequires: qt5-rpm-macros >= %{version}
 BuildRequires: qt5-qtbase-devel >= %{version}
 BuildRequires: qt5-qtbase-static
 BuildRequires: qt5-qtbase-private-devel
@@ -26,6 +29,15 @@ Requires: %{name}%{?_isa} = %{version}-%{release}
 %description examples
 %{summary}.
 
+%if 0%{?build_tests}
+%package tests
+Summary: Unit tests for %{name}
+Requires: %{name}%{?_isa} = %{version}-%{release}
+
+%description tests
+%{summary}.
+%endif
+
 
 %prep
 %setup -q -n %{qt_module}-everywhere-src-%{version}
@@ -36,9 +48,26 @@ Requires: %{name}%{?_isa} = %{version}-%{release}
 
 %make_build
 
+%if 0%{?build_tests}
+make sub-tests %{?_smp_mflags} -k ||:
+%endif
+
 
 %install
 make install INSTALL_ROOT=%{buildroot}
+
+%if 0%{?build_tests}
+# Install tests for gating
+mkdir -p %{buildroot}%{_qt5_libdir}/qt5
+find ./tests -not -path '*/\.*' -type d | while read LINE
+do
+    mkdir -p "%{buildroot}%{_qt5_libdir}/qt5/$LINE"
+done
+find ./tests -not -path '*/\.*' -not -name '*.h' -not -name '*.cpp' -not -name '*.pro' -not -name 'uic_wrapper.sh' -not -name 'Makefile' -not -name 'target_wrapper.sh' -type f | while read LINE
+do
+    cp -r --parents "$LINE" %{buildroot}%{_qt5_libdir}/qt5/
+done
+%endif
 
 
 %files
@@ -50,8 +79,17 @@ make install INSTALL_ROOT=%{buildroot}
 %{_qt5_examplesdir}/canvas3d/
 %endif
 
+%if 0%{?build_tests}
+%files tests
+%{_qt5_libdir}/qt5/tests
+%endif
+
 
 %changelog
+* Thu Nov 07 2019 Jan Grulich <jgrulich@redhat.com> - 5.12.5-1
+- 5.12.5
+  Resolves: bz#1733136
+
 * Mon Dec 10 2018 Jan Grulich <jgrulich@redhat.com> - 5.11.1-2
 - Rebuild to fix CET notes
   Resolves: bz#1657233
