@@ -5,7 +5,7 @@
 Summary: Qt5 - Canvas3d component
 Name:    qt5-%{qt_module}
 Version: 5.12.5
-Release: 2%{?dist}
+Release: 2%{?dist}.0.1
 
 License: LGPLv2 with exceptions or GPLv3 with exceptions
 Url:     http://www.qt.io
