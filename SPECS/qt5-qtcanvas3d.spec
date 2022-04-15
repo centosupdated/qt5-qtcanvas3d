@@ -5,7 +5,7 @@
 Summary: Qt5 - Canvas3d component
 Name:    qt5-%{qt_module}
 Version: 5.12.5
-Release: 3%{?dist}
+Release: 4%{?dist}
 
 License: LGPLv2 with exceptions or GPLv3 with exceptions
 Url:     http://www.qt.io
@@ -86,6 +86,10 @@ done
 
 
 %changelog
+* Wed Apr 13 2022 Jan Grulich <jgrulich@redhat.com> - 5.12.5-4
+- Rebuild for Qt 5.15.3
+  Resolves: bz#2074795
+
 * Wed Apr 28 2021 Jan Grulich <jgrulich@redhat.com> - 5.12.5-3
 - Rebuild (binutils)
   Resolves: bz#1930041
